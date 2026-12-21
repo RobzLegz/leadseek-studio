@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leadseek Studio</title>
+<meta name="claude:search" content="Leadseek Studio is a cold outreach workspace for Leadseek users. Approve lead searches, review and send drafted cold emails from Gmail, answer replies with suggested responses, and A/B test subject lines and calls to action. A compact dark dashboard with an outbox list, reply inbox, a metrics strip, a 30-day chart and campaign settings, similar to a sales engagement tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04070c;--card:#0a0f16;--pop:#121821;--line:#1a212b;--ink:#e6eaef;--mut:#8b95a3;--acc:#1f6feb;--acc2:#58a0ff;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--s1:#1f6feb;--s2:#d28e05}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.5 Geist,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--acc2);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{margin:0;font-size:13.5px;font-weight:600}
+button{font:inherit;font-size:12.5px;font-weight:500;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:3px 10px;min-height:28px;cursor:pointer;white-space:nowrap}
+button:hover{background:var(--pop)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.pri:hover{background:#3b82f0}
+button:disabled{opacity:.45;cursor:default}
+button.ico{display:inline-flex;align-items:center;gap:6px}button.ico svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,.ih:focus-visible{outline:2px solid var(--acc2);outline-offset:1px}
+input,select,textarea{font:inherit;font-size:13px;color:var(--ink);background:#070b11;border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
+textarea{resize:vertical;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.mut{color:var(--mut)}.small{font-size:12px}.err{color:var(--bad);font-size:12px}.sp{flex:1}.hide{display:none!important}
+.box{border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.pad{padding:12px 14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sechd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:26px 0 8px}
+.sechd h2 .mut{font-weight:400;margin-left:4px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:7px 12px;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child th{border-top:0}th{color:var(--mut);font-weight:500;font-size:12px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:rgba(4,7,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:18px;height:48px}
+.brand{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14px;white-space:nowrap}.brand svg{flex:none}
+.brand span{color:var(--mut);font-weight:500}
+.tabs{display:flex;gap:2px;overflow-x:auto;align-self:stretch}
+.tabs a{display:flex;align-items:center;padding:0 10px;color:var(--mut);font-size:13px;font-weight:500;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a:hover{color:var(--ink);text-decoration:none}
+.tabs a[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabn{margin-left:5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--acc);color:#fff;font-size:10.5px;display:inline-grid;place-items:center}.tabn:empty{display:none}
+@media(max-width:640px){.bar{gap:8px}.brand{font-size:0;gap:0}.tabs a{padding:0 7px}}
+</style>
+<header class="top">
+  <div class="wrap bar">
+    <span class="brand"><img src="logo.png" width="22" height="22" alt="" style="border-radius:5px">Leadseek <span>Studio</span></span>
+    <nav class="tabs" role="tablist" aria-label="Studio sections">
+      <a href="#today" role="tab" data-v="today">Today</a>
+      <a href="#chats" role="tab" data-v="chats">Chats<span class="tabn" id="chatTabN"></span></a>
+      <a href="#experiments" role="tab" data-v="experiments">Experiments</a>
+      <a href="#pipeline" role="tab" data-v="pipeline">Pipeline</a>
+      <a href="#config" role="tab" data-v="config">Settings</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+main.wrap{padding:40px 20px 60px}
+.status{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px;color:var(--mut)}
+.status .warn{color:var(--warn)}
+.bar2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;margin-top:12px;font-size:13px}
+.bar2 input{width:84px;padding:3px 6px}
+.spin{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:26px;color:var(--mut);padding:2px 9px}
+.seg button[aria-pressed=true]{background:var(--pop);color:var(--ink)}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.m{padding:10px 14px;border-left:1px solid var(--line)}
+.m:first-child{border-left:0}
+.ml{font-size:12px;color:var(--mut)}
+.mv{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.35;font-variant-numeric:tabular-nums}
+.ms{font-size:11.5px;color:var(--mut)}.ms.bad{color:var(--bad)}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.m{border-left:0;border-top:1px solid var(--line)}.m:nth-child(-n+2){border-top:0}.m:nth-child(even){border-left:1px solid var(--line)}}
+</style>
+<main class="wrap">
+<section id="v-today" aria-label="Today">
+  <div class="status" id="status">Loading your campaign</div>
+  <div id="searchBar"></div>
+  <div class="sechd"><h2>Overview</h2><span class="sp"></span>
+    <div class="seg" id="rangeSeg" role="group" aria-label="Date range"><button data-r="1">Today</button><button data-r="7">7 days</button><button data-r="all">All time</button></div>
+  </div>
+  <div class="box metrics" id="tiles"></div>
+
+<style>
+.list .it{border-top:1px solid var(--line)}.list .it:first-child{border-top:0}
+.ih{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;min-height:42px}
+.ih:hover{background:#0d131b}
+.ih .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
+.ih .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+.ih .meta{white-space:nowrap;color:var(--mut);font-size:12px}
+.v{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:4px;font-size:11px;font-weight:600;background:var(--pop);color:var(--mut)}
+.v.a{background:rgba(31,111,235,.2);color:#79b0ff}.v.b{background:rgba(210,142,5,.2);color:#e3b341}
+.dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}
+.ib{padding:2px 12px 14px 40px;display:grid;gap:8px}
+.ib label{display:grid;gap:3px;font-size:12px;color:var(--mut)}
+.ib textarea{min-height:220px;field-sizing:content}
+.ib pre{margin:0;white-space:pre-wrap;font:inherit;color:var(--ink);background:#070b11;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+.rw label{grid-column:1/-1;display:flex!important;gap:6px;align-items:center}.rw label input{width:auto}
+.none{padding:18px;text-align:center;color:var(--mut);font-size:13px}
+.sugg{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.sugg button{text-align:left;white-space:pre-wrap;font-weight:400;font-size:12.5px;line-height:1.45;padding:8px 10px}
+.sugg button b{font-weight:600}
+.sugg button[aria-pressed=true]{border-color:var(--acc);background:rgba(31,111,235,.1)}
+@media(max-width:640px){.ih .meta,.ih .t{display:none}.ih .nm{max-width:none;flex:1}.ib{padding-left:12px}}
+</style>
+  <div class="sechd" id="outbox"><h2>Outbox<span class="mut" id="obCount"></span></h2><span class="sp"></span><span class="mut small" id="obNote"></span><button class="pri" id="apAll">Approve all</button></div>
+  <div class="box list" id="obList"><div class="none">Loading drafts</div></div>
+
+  <div class="sechd" id="replies"><h2>Replies<span class="mut" id="repCount"></span></h2><span class="sp"></span><span class="mut small" id="repNote"></span><button id="chkRep">Check Gmail</button></div>
+  <div class="box list" id="repList"><div class="none">Loading replies</div></div>
+
+<style>
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+#chartBox{position:relative}
+#chart{width:100%;height:150px;display:block}
+.tip{position:absolute;pointer-events:none;background:var(--pop);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12px;white-space:nowrap;transform:translate(-50%,-100%);display:none}
+details summary{cursor:pointer;color:var(--mut);font-size:12px;margin-top:6px}
+</style>
+  <div class="sechd"><h2>Last 30 days</h2><span class="sp"></span><div class="legend"><span><i style="background:var(--s1)"></i>Emails sent</span><span><i style="background:var(--s2)"></i>Replies</span></div></div>
+  <div class="box pad">
+    <div id="chartBox"><svg id="chart" role="img" aria-label="Daily emails sent and replies"></svg><div class="tip" id="tip"></div></div>
+    <details><summary>Show as a table</summary><div class="scroll"><table id="chartTbl"></table></div></details>
+  </div>
+</section>
+
+<style>
+.chat{position:relative;display:grid;grid-template-columns:300px minmax(0,1fr) 270px;height:calc(100dvh - 48px - 40px - 24px);min-height:500px;overflow:hidden}
+.cl{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.cl .tools{padding:10px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.cl .seg{width:max-content}
+.items{overflow-y:auto;flex:1}
+.ci{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+.ci:hover{background:#0c121a}.ci[aria-selected=true]{background:#101824}
+.ci .n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .p{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .r{display:grid;justify-items:end;gap:3px;font-size:11.5px;color:var(--mut);white-space:nowrap}
+.badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#fff;font-size:11px;display:grid;place-items:center}
+.av{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;color:#fff;overflow:hidden;background:#2b3442}
+.av.ic{background:#f4f6f9}.av img{width:100%;height:100%;object-fit:contain;padding:16%}
+.th{display:flex;flex-direction:column;min-height:0}
+.thh{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.thh .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msgs{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:8px;background:#05080d}
+.bub{max-width:min(74%,560px);padding:8px 11px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+.bub.me{align-self:flex-end;background:#10284d;border-bottom-right-radius:3px}
+.bub.them{align-self:flex-start;background:#161d27;border-bottom-left-radius:3px}
+.bub.draft{align-self:flex-end;background:transparent;border:1px dashed #2c3a50;color:var(--mut)}
+.bub .sj{display:block;font-weight:600;margin-bottom:3px;color:var(--ink)}
+.bub .tm{display:block;margin-top:4px;font-size:11px;color:var(--mut);text-align:right}
+.day{align-self:center;font-size:11.5px;color:var(--mut);padding:2px 10px;border-radius:10px;background:#0d131b;margin:6px 0}
+.comp{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px}
+.comp .sg{display:flex;gap:6px;flex-wrap:wrap}.comp .sg:empty{display:none}
+.comp .sg button{font-weight:400}
+.rw2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.rw2 textarea{min-height:38px;max-height:220px;field-sizing:content}
+.crm{border-left:1px solid var(--line);overflow-y:auto;padding:16px;display:grid;gap:14px;align-content:start;font-size:13px}
+.crm dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0}
+.crm dt{color:var(--mut)}.crm dd{margin:0;overflow-wrap:anywhere}
+.back,.info{display:none}
+@media(max-width:1000px){.chat{grid-template-columns:280px minmax(0,1fr)}.crm{display:none}.crm.show{display:grid;position:absolute;top:0;right:0;bottom:0;width:min(300px,92%);background:var(--card);z-index:3;box-shadow:-8px 0 24px rgba(0,0,0,.5)}.info{display:inline-block}}
+@media(max-width:700px){.chat{grid-template-columns:minmax(0,1fr)}.chat.sel .cl{display:none}.chat:not(.sel) .th{display:none}.back{display:inline-block}}
+</style>
+<section id="v-chats" class="hide" aria-label="Chats">
+  <div class="box chat" id="chat">
+    <aside class="cl" aria-label="Conversations">
+      <div class="tools"><input id="chatQ" type="search" placeholder="Search businesses" aria-label="Search businesses"><div class="seg" id="chatF" role="group" aria-label="Filter"><button data-f="all">All</button><button data-f="replied">Replied</button><button data-f="waiting">Waiting</button></div></div>
+      <div class="items" id="chatList" role="listbox" aria-label="Conversations"><div class="none">Loading</div></div>
+    </aside>
+    <div class="th" id="chatThread"><div class="none" style="margin:auto">Pick a conversation</div></div>
+    <aside class="crm" id="chatCrm" aria-label="Lead details"></aside>
+  </div>
+</section>
+
+<style>
+.prog{height:3px;border-radius:2px;background:var(--pop);margin-top:5px;width:90px}
+.prog i{display:block;height:100%;border-radius:2px}
+.verdict{border-top:1px solid var(--line);font-size:13px}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.form label{display:grid;gap:3px;font-size:12px;color:var(--mut)}
+.form .full{grid-column:1/-1}
+</style>
+<section id="v-experiments" class="hide" aria-label="Experiments">
+  <div class="sechd" style="margin-top:4px"><h2 id="exTitle">Live test</h2><span class="sp"></span><button id="sugBtn">Suggest next test</button><button class="pri" id="newBtn">New test</button></div>
+  <div class="box" id="exLive"><div class="none">Loading</div></div>
+  <div class="box pad hide" id="exForm" style="margin-top:12px">
+    <h3 style="margin-bottom:10px">New test</h3>
+    <div class="form">
+      <label>What changes<select id="fVar"><option>CTA</option><option>Subject</option><option>Opener</option><option>Tone</option><option>Length</option></select></label>
+      <label class="full">Version A (current)<textarea id="fA" rows="2"></textarea></label>
+      <label class="full">Version B (challenger)<textarea id="fB" rows="2"></textarea></label>
+      <label class="full">Why B might win<textarea id="fH" rows="2"></textarea></label>
+    </div>
+    <p class="mut small" id="fNote"></p>
+    <div class="row"><button class="pri" id="fSave">Start test</button><button id="fCancel">Cancel</button><span class="err" id="fErr"></span></div>
+  </div>
+  <div class="sechd"><h2>Past tests</h2></div>
+  <div class="box scroll"><table id="exPast"></table></div>
+</section>
+
+<style>
+.st div{display:grid;grid-template-columns:130px 1fr 40px;gap:12px;align-items:center;padding:6px 14px;font-size:13px}
+.st span.b{height:6px;border-radius:3px;background:var(--acc)}
+.st b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section id="v-pipeline" class="hide" aria-label="Pipeline">
+  <div class="sechd" style="margin-top:4px"><h2>Campaign list by stage</h2><span class="sp"></span><button id="pipeRef">Refresh</button></div>
+  <div class="box st" id="stages" style="padding:6px 0"><div class="none">Loading</div></div>
+  <div class="sechd"><h2>Follow-ups due</h2></div>
+  <div class="box scroll"><table id="fuTbl"></table></div>
+  <div class="sechd"><h2>Do-not-contact</h2></div>
+  <div class="box scroll"><table id="dncTbl"></table></div>
+</section>
+
+<style>
+.cfg{display:grid;gap:10px 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.cfg label{display:grid;gap:3px;font-size:12px;color:var(--mut)}
+.cfg .full{grid-column:1/-1}
+.ins div{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:8px 14px;border-top:1px solid var(--line);font-size:13px}
+.ins div:first-child{border-top:0}
+.ins input{width:15px;height:15px;margin-top:2px}
+</style>
+<section id="v-config" class="hide" aria-label="Settings">
+  <div class="sechd" style="margin-top:4px"><h2>Campaign</h2><span class="sp"></span><span class="mut small" id="cfgNote"></span><button class="pri" id="cfgSave">Save changes</button></div>
+  <div class="box pad"><div class="cfg" id="cfgForm"></div></div>
+  <div class="sechd"><h2>Instructions Claude follows</h2><span class="sp"></span><span class="mut small">Read before every draft and rewrite. Stored in your sheet.</span></div>
+  <div class="box"><div class="ins" id="insList"></div><div class="rw pad" style="border-top:1px solid var(--line)"><input id="insNew" placeholder="e.g. Mention the city in the first line"><button id="insAdd">Add</button></div></div>
+  <div class="sechd"><h2>Schedule</h2></div>
+  <div class="box pad small mut" id="runInfo"></div>
+</section>
+</main>
+
+<script>
+{
+const CFG={sheet:'__SHEET_ID__',LS:'Leadseek',GM:'Gmail',GS:'Google Sheets'};
+const CITIES=__CITIES__;
+const FREE=new Set(['gmail.com','yahoo.com','hotmail.com','outlook.com','aol.com','icloud.com','sbcglobal.net','att.net','comcast.net','msn.com','live.com','me.com','charter.net','bellsouth.net','verizon.net','ymail.com','protonmail.com']);
+const BADDOM=new Set(['domain.com','mysite.com','example.com','email.com','yourdomain.com','sentry.io','wixpress.com','plumber.com','company.com','website.com']);
+const BADLOC=new Set(['jobs','careers','hr','noreply','no-reply','recruiting']);
+const RANGES={settings:"Settings!A2:B80",instr:"Instructions!A2:D500",exps:"Experiments!A2:R200",outbox:"Outbox!A2:V2000",log:"'Send log'!A2:S5000",replies:"Replies!A2:L2000",searches:"Searches!A2:O500",dnc:"'Do-not-contact'!A2:E2000"};
+const COLS={
+ settings:['key','val'],instr:['added','text','source','active'],exps:['id','variable','a','b','hyp','start','end','status','an','bn','ar','br','ap','bp','arr','brr','winner','notes'],
+ outbox:['id','created','lead','biz','email','city','state','tz','step','exp','ver','subject','body','status','sendAt','approvedAt','hash','thread','replyTo','note','sentAt','error'],
+ log:['sentAt','date','lead','biz','email','city','state','exp','ver','step','subject','thread','msg','replied','replyDate','replyClass','bounced','pre','obId'],
+ replies:['msg','received','lead','biz','email','thread','snippet','cls','sugg','status','handledAt','stage'],
+ searches:['ref','proposed','niche','city','state','mode','size','quote','status','sid','approvedAt','found','qualified','added','notes'],
+ dnc:['addr','biz','reason','date','lead']};
+const S={settings:{},srow:{},instr:[],exps:[],outbox:[],log:[],replies:[],searches:[],dnc:[],loaded:{},pool:null,range:'7',edits:{},tools:new Set(),tab:'today',open:new Set(),ropen:new Set(),icons:{},iconOk:{},leadInfo:{},leadFull:{},threads:{},chatDraft:{},chatSug:{},chat:null,chatQ:'',chatF:'all',statuses:null};
+let mcp=null,sample=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const set=k=>S.settings[k]??'';
+const utz=()=>set('user_timezone')||'Europe/Istanbul';
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ICN={check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',send:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>'};
+const STEP={initial:'First email',fu1:'Follow-up 1',fu2:'Follow-up 2',fu3:'Follow-up 3',fu4:'Follow-up 4'};
+
+/* ---------- time ---------- */
+function parts(ms,tz){const p={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(new Date(ms)))p[x.type]=x.value;return p}
+function off(ms,tz){const p=parts(ms,tz);return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)-Math.floor(ms/1000)*1000}
+function zoned(ymd,hm,tz){const [y,m,d]=ymd.split('-').map(Number),[hh,mm]=hm.split(':').map(Number);const g=Date.UTC(y,m-1,d,hh,mm);let u=g-off(g,tz);return g-off(u,tz)}
+function ymdIn(ms,tz){const p=parts(ms,tz);return `${p.year}-${p.month}-${p.day}`}
+function addDays(ymd,n){const [y,m,d]=ymd.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)}
+function skips(){return set('skip_dates').split(',').map(s=>s.trim()).filter(Boolean)}
+function sendDay(ymd){const [y,m,d]=ymd.split('-').map(Number);const w=new Date(Date.UTC(y,m-1,d)).getUTCDay();return w>0&&w<6&&!skips().includes(ymd)}
+function fmtWhen(ms,tz){return new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(ms))}
+function fmtDay(ymd){const [y,m,d]=ymd.split('-').map(Number);return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short'}).format(new Date(Date.UTC(y,m-1,d)))}
+function today(){return ymdIn(Date.now(),utz())}
+/* next 9:30 slot in the lead's zone, on a sending day, not before minYmd, with room under the daily cap */
+function nextSlot(tz,minYmd,load){const hm=set('send_local_time')||'09:30',cap=+set('daily_send_cap')||30;let ymd=ymdIn(Date.now(),tz);if(minYmd&&ymd<minYmd)ymd=minYmd;for(let i=0;i<60;i++,ymd=addDays(ymd,1)){if(!sendDay(ymd))continue;const t=zoned(ymd,hm,tz);if(t<Date.now()+120000)continue;if((load[ymd]||0)>=cap)continue;return {ms:t,ymd}}return null}
+function dayLoad(){const L={};for(const o of S.outbox)if((o.status==='approved'||o.status==='sent')&&/T/.test(o.sendAt||o.sentAt)){const d=ymdIn(Date.parse(o.sentAt||o.sendAt),o.tz||'America/Chicago');L[d]=(L[d]||0)+1}return L}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const iso=()=>new Date().toISOString().replace(/\.\d+Z$/,'Z');
+
+/* ---------- connectors ---------- */
+function why(e,srv){const s=e?.server||srv;switch(e?.code){
+ case 'server_not_connected':return `${s} isn't connected. Check claude.ai Settings, Connectors.`;
+ case 'needs_reauth':return `Reconnect ${s} in claude.ai Settings, Connectors.`;
+ case 'not_in_manifest':return `${s} isn't allowed for this page. Allow it when Claude asks.`;
+ case 'approval_required':return `This needs your approval. Press the button again and allow it.`;
+ case 'blocked_by_policy':return `That ${s} tool isn't available here.`;
+ case 'selection_required':return `Choose which ${s} account to use when Claude asks.`;
+ case 'server_unavailable':return `${s} didn't answer. Try again in a moment.`;
+ case 'held_export':return e.message||'Connectors are not available in this view.';
+ case 'tool_error':return e.message||`${s} reported an error.`;
+ default:return e?.message||`Something went wrong with ${s}.`}}
+async function call(srv,tool,input){const r=await mcp.callTool(srv,tool,input,{cache:false});return r.payload}
+const ls=(t,i)=>call(CFG.LS,t,i),gm=(t,i)=>call(CFG.GM,t,i),gs=(t,i)=>call(CFG.GS,t,i);
+function toRows(name,vals){const c=COLS[name];const out=[];(vals||[]).forEach((r,i)=>{if(!r||!r.some(v=>String(v).trim()!==''))return;const o={_row:i+2};c.forEach((k,j)=>o[k]=r[j]??'');out.push(o)});return out}
+function apply(name,payload){const rows=toRows(name,payload?.values);if(name==='settings'){S.settings={};S.srow={};for(const r of rows){S.settings[r.key]=r.val;S.srow[r.key]=r._row}}else S[name]=rows;S.loaded[name]=true;render()}
+const watches={};
+function watchSheet(name){const input={spreadsheetId:CFG.sheet,range:RANGES[name]};
+ if(typeof mcp.watchTool!=='function'){refresh(name);return}
+ watches[name]=mcp.watchTool(CFG.GS,'get_values',input,ev=>{if(ev.type==='data')apply(name,ev.result.payload);else sheetErr(ev.error)},{cache:{staleTime:20000,gcTime:6048e5}})}
+async function refresh(name){try{const r=await mcp.callTool(CFG.GS,'get_values',{spreadsheetId:CFG.sheet,range:RANGES[name]},{cache:{refresh:true,staleTime:0,gcTime:6048e5}});apply(name,r.payload)}catch(e){sheetErr(e)}}
+async function reread(...names){await Promise.all(names.map(refresh))}
+let sheetMsg='';function sheetErr(e){sheetMsg=why(e,CFG.GS);renderAlerts()}
+async function writeRow(range,vals){return gs('update_values',{spreadsheetId:CFG.sheet,range,values:vals})}
+async function nextRow(name){await refresh(name);const rows=S[name];return rows.length?Math.max(...rows.map(r=>r._row))+1:2}
+
+/* ---------- emails ---------- */
+function pickEmail(l){const c=[];for(const e of l.emails||[]){const m=String(e).match(/^(\S+)(?:\s+\(([^)]+)\))?/);if(!m)continue;const a=m[1].toLowerCase(),st=m[2]||'';const [loc,dom]=a.split('@');const ok=set('email_statuses_ok').split(',').map(s=>s.trim());if(!ok.includes(st)||BADDOM.has(dom)||BADLOC.has(loc))continue;c.push([st==='valid'?0:1,a])}c.sort();return c[0]?.[1]||null}
+const dncSet=()=>new Set(S.dnc.map(d=>d.addr.toLowerCase()));
+function blocked(email){const d=dncSet();const dom=email.split('@')[1];return d.has(email)||(!FREE.has(dom)&&d.has(dom))}
+
+
+/* ---------- status line ---------- */
+function render(){if(!S.loaded.settings)return;renderHead();renderSearch();renderOut();renderRep();renderTiles();renderChart();renderChatBadge();renderChats();loadIcons();if(S.tab==='experiments')renderEx();if(S.tab==='pipeline')renderPipeLocal();if(S.tab==='config')renderCfg()}
+function nextRun(){let d=today();const hm=set('daily_run_local_time')||'08:40';if(Date.now()>zoned(d,hm,utz()))d=addDays(d,1);while([0,6].includes(new Date(d+'T12:00Z').getUTCDay()))d=addDays(d,1);return `${fmtDay(d)}, ${hm}`}
+function renderHead(){
+ const p=[`${esc(set('niche'))} · ${esc(set('states')||set('cities')||set('country'))} · ${esc(set('mode_name'))} · ${esc(set('new_emails_per_day'))} new a day`,`Next run ${esc(nextRun())}`];
+ if(!set('postal_address').trim())p.push(`<a class="warn" href="#config">No postal address in the footer (CAN-SPAM)</a>`);
+ if(sheetMsg)p.push(`<span class="err">Sheet: ${esc(sheetMsg)}</span>`);
+ $('status').innerHTML=p.join('<span aria-hidden="true">·</span>')}
+function renderAlerts(){renderHead()}
+
+/* ---------- lead pool + search ---------- */
+async function loadPool(){if(!set('list_id'))return;try{const min=+set('min_score')||65;let o=0,all=[];do{const p=await ls('list_leads',{list_id:set('list_id'),status:['none'],min_score:min,has_email:true,has_phone:true,limit:50,offset:o});all.push(...(p.leads||[]));o=p.next_offset}while(o!=null&&all.length<400);
+ const used=new Set(S.outbox.filter(x=>x.status!=='discarded').map(x=>x.lead));S.pool=all.filter(l=>{const e=pickEmail(l);return e&&!used.has(l.id)&&!blocked(e)});S.poolErr=''}catch(e){S.poolErr=why(e,CFG.LS)}renderSearch();renderTiles()}
+function usedCities(){return new Set(S.searches.map(s=>`${s.city}|${s.state}`.toLowerCase()))}
+function renderSearch(){const el=$('searchBar');const prop=S.searches.find(s=>s.status==='proposed');const run=S.searches.filter(s=>s.status==='running');let h='';
+ for(const r of run)h+=`<div class="box bar2"><span class="spin" aria-hidden="true"></span><span>Searching ${esc(set('niche'))} in ${esc(r.city)}, ${esc(r.state)}. Qualified leads are added when it finishes.</span></div>`;
+ if(prop){const ceil=+set('credit_ceiling_monthly')||0;const spent=S.searches.filter(s=>s.approvedAt&&s.approvedAt.slice(0,7)===iso().slice(0,7)).reduce((t,s)=>t+(+s.quote||0),0);const over=ceil&&spent+(+prop.quote||0)>ceil;
+  h+=`<div class="box bar2"><span><b>Search ready</b><span class="mut"> · </span>${esc(prop.niche)} in ${esc(prop.city)}, ${esc(prop.state)}<span class="mut"> · ${esc(prop.size)} businesses · up to ${esc(prop.quote)} credits${over?' · over your monthly ceiling':''}</span></span><span class="sp"></span>
+  <span class="row hide" id="sSizeRow"><input id="sSizeIn" type="number" min="10" max="250" step="10" value="${esc(prop.size)}" aria-label="Businesses"><button id="sSizeGo">Requote</button></span>
+  <button id="sSize">Size</button><button id="sCity">Other city</button><button class="pri" id="sApprove" ${over?'disabled':''}>Approve search</button></div><div class="err" id="sErr"></div>`}
+ el.innerHTML=h;
+ if(prop){$('sApprove').onclick=()=>approveSearch(prop);$('sCity').onclick=()=>requote(prop,true);$('sSize').onclick=()=>$('sSizeRow').classList.toggle('hide');$('sSizeGo').onclick=()=>requote(prop,false,+$('sSizeIn').value)}}
+async function requote(r,newCity,size){const e=$('sErr');e.textContent='';let city=r.city,st=r.state;
+ if(newCity){const u=usedCities();const pool=CITIES.filter(c=>!u.has(`${c[0]}|${c[1]}`.toLowerCase())&&(!set('states')||set('states').toUpperCase().split(',').map(s=>s.trim()).includes(c[1])));const c=pool[Math.floor(Math.random()*pool.length)];if(!c){e.textContent='No unused cities left in your area.';return}city=c[0];st=c[1]}
+ const sz=size||+r.size;try{const q=await ls('start_search',{query:r.niche,location:`${city}, ${st}, USA`,max_results:sz,scoring_profile_id:set('mode_id')});const cr=q?.quote?.estimated_credits??'';await writeRow(`Searches!D${r._row}:H${r._row}`,[[city,st,set('mode_id'),sz,cr]]);await refresh('searches')}catch(x){e.textContent=why(x,CFG.LS)}}
+async function approveSearch(r){const e=$('sErr');const b=$('sApprove');b.disabled=true;b.textContent='Starting';
+ try{const res=await ls('start_search',{query:r.niche,location:`${r.city}, ${r.state}, USA`,max_results:+r.size,scoring_profile_id:set('mode_id'),confirm:true});const sid=res?.search_id||res?.id||res?.search?.id||'';
+  await writeRow(`Searches!I${r._row}:K${r._row}`,[['running',sid,iso()]]);await refresh('searches');pollSearches()}catch(x){e.textContent=why(x,CFG.LS);b.disabled=false;b.textContent='Approve search'}}
+let polling=false;
+async function pollSearches(){if(polling)return;polling=true;try{while(true){const run=S.searches.filter(s=>s.status==='running'&&s.sid);if(!run.length)break;for(const r of run){try{const st=await ls('get_search_status',{search_id:r.sid});const s=st?.status||st?.search?.status;if(s==='completed'||s==='failed')await finishSearch(r,st)}catch(x){}}if(document.hidden)await sleep(60000);else await sleep(30000)}}finally{polling=false}}
+async function finishSearch(r){const min=+set('min_score')||65;const get=async()=>{let o=0,a=[];do{const p=await ls('list_leads',{search_id:r.sid,min_score:min,has_email:true,has_phone:true,limit:50,offset:o});a.push(...(p.leads||[]));o=p.next_offset;r._found=p.total_in_source}while(o!=null&&a.length<500);return a};
+ let leads=await get();const need=leads.filter(l=>(l.emails||[]).some(e=>!/\(/.test(e))).map(l=>l.id);
+ for(let i=0;i<need.length;i+=25)await ls('validate_emails',{lead_ids:need.slice(i,i+25)});
+ if(need.length)leads=await get();
+ const ok=leads.filter(l=>{const e=pickEmail(l);return e&&!blocked(e)&&!l.status});
+ if(ok.length)await ls('add_to_list',{list_id:set('list_id'),lead_ids:ok.map(l=>l.id).slice(0,200)});
+ await writeRow(`Searches!I${r._row}:I${r._row}`,[['added']]);await writeRow(`Searches!L${r._row}:N${r._row}`,[[r._found??'',leads.length,ok.length]]);
+ await refresh('searches');loadPool()}
+
+
+/* ---------- outbox ---------- */
+function renderOut(force){const L=S.outbox.filter(o=>o.status==='draft'||o.status==='approved'||o.status==='failed');const dr=L.filter(o=>o.status==='draft').length,ap=L.filter(o=>o.status==='approved').length;
+ $('obCount').textContent=`${dr} to review${ap?`, ${ap} approved`:''}`;$('apAll').classList.toggle('hide',!dr);
+ if(!S.loaded.outbox)return;if(!force&&document.activeElement?.matches?.('#obList input, #obList textarea'))return;
+ if(!L.length){$('obList').innerHTML=`<div class="none">Nothing to review. The next daily run writes new drafts.</div>`;return}
+ const order={fu2:0,fu1:1,initial:2,reply:3};L.sort((a,b)=>(a.status==='approved')-(b.status==='approved')||(order[a.step]??9)-(order[b.step]??9));
+ $('obList').innerHTML=L.map(o=>{const ed=S.edits[o.id]||{},open=S.open.has(o.id);const tz=o.tz||'America/Chicago';
+  const right=o.status==='approved'&&/T/.test(o.sendAt)?`<span class="meta">${esc(fmtWhen(Date.parse(o.sendAt),tz))}</span><button data-a="undo">Undo</button>`:o.status==='failed'?`<span class="err">Failed</span>`:`<button data-a="approve">Approve</button>`;
+  const head=`<div class="ih" data-a="toggle" tabindex="0" aria-expanded="${open}">${avatar({lead:o.lead,biz:o.biz,email:o.email},26)}<span class="nm">${esc(o.biz)}</span><span class="t">${esc(ed.subject??o.subject)}</span>${o.ver?`<span class="v ${o.ver==='A'?'a':'b'}" title="${esc(o.exp+' version '+o.ver)}">${esc(o.ver)}</span>`:''}${right}</div>`;
+  let body='';if(open){body=o.status==='draft'?
+   `<div class="ib"><div class="mut small">To ${esc(o.email)}${o.ver?` · ${esc(o.exp)} version ${esc(o.ver)}`:''}</div><label>Subject<input data-f="subject" id="s-${esc(o.id)}" value="${esc(ed.subject??o.subject)}"></label><label>Email<textarea data-f="body" id="b-${esc(o.id)}">${esc(ed.body??o.body)}</textarea></label>${o.note?`<div class="mut small">${esc(o.note)}</div>`:''}
+   <div class="row"><button class="pri ico" data-a="approve">${ICN.check}Approve</button><button class="ico" data-a="now">${ICN.send}Send now</button><button data-a="rw">Rewrite</button><button data-a="discard">Discard</button><span class="err" data-e></span></div>
+   <div class="rw hide" data-rw><input placeholder="What to change, e.g. shorter, lead with their reviews" data-rwi><button data-a="rwgo">Rewrite with Claude</button><label class="small mut"><input type="checkbox" data-rwc> Make this a standing instruction</label></div></div>`:
+   `<div class="ib"><div class="mut small">To ${esc(o.email)}${o.error?` · <span class="err">${esc(o.error)}</span>`:''}</div><pre><b>${esc(o.subject)}</b>\n\n${esc(o.body)}</pre><div class="row"><button class="ico" data-a="now">${ICN.send}Send now</button>${o.status==='failed'?'<button data-a="undo">Back to draft</button>':''}<span class="err" data-e></span></div></div>`}
+  return `<div class="it" data-id="${esc(o.id)}">${head}${body}</div>`}).join('')}
+$('obList').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const id=e.target.closest('.it').dataset.id;(S.edits[id]??={})[f]=e.target.value});
+$('obList').addEventListener('focusout',async e=>{const f=e.target.dataset.f;if(!f)return;const id=e.target.closest('.it').dataset.id;const o=S.outbox.find(x=>x.id===id);const ed=S.edits[id];if(!o||!ed)return;if((ed.subject??o.subject)===o.subject&&(ed.body??o.body)===o.body)return;try{await writeRow(`Outbox!L${o._row}:M${o._row}`,[[ed.subject??o.subject,ed.body??o.body]]);o.subject=ed.subject??o.subject;o.body=ed.body??o.body;delete S.edits[id]}catch(x){errIn(id,why(x,CFG.GS))}});
+$('obList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('ih')){e.preventDefault();e.target.click()}});
+$('obList').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const card=b.closest('.it'),id=card.dataset.id,o=S.outbox.find(x=>x.id===id);if(!o)return;const a=b.dataset.a;
+ if(a==='toggle'){S.open.has(id)?S.open.delete(id):S.open.add(id);renderOut(true);return}
+ if(a==='rw'){card.querySelector('[data-rw]').classList.toggle('hide');return}
+ b.disabled=true;try{
+  if(a==='approve'){await approve([o]);S.open.delete(id);renderOut(true)}
+  else if(a==='undo'){await writeRow(`Outbox!N${o._row}:Q${o._row}`,[['draft','','','']]);await refresh('outbox')}
+  else if(a==='discard'){await writeRow(`Outbox!N${o._row}:N${o._row}`,[['discarded']]);S.open.delete(id);await refresh('outbox')}
+  else if(a==='now')await sendNow(o);
+  else if(a==='rwgo')await rewrite(o,card.querySelector('[data-rwi]').value,card.querySelector('[data-rwc]').checked);
+ }catch(x){errIn(id,why(x,x?.server||''))}finally{b.disabled=false}});
+function errIn(id,msg){const c=$('obList').querySelector(`[data-id="${CSS.escape(id)}"] [data-e]`);if(c)c.textContent=msg}
+async function saveEdits(o){const ed=S.edits[o.id];if(!ed)return;o.subject=ed.subject??o.subject;o.body=ed.body??o.body;await writeRow(`Outbox!L${o._row}:M${o._row}`,[[o.subject,o.body]]);delete S.edits[o.id]}
+async function approve(list){const load=dayLoad();for(const o of list){await saveEdits(o);const min=/^\d{4}-\d{2}-\d{2}$/.test(o.sendAt)?o.sendAt:null;const s=nextSlot(o.tz||'America/Chicago',min,load);if(!s)throw {message:'No free sending day in the next 60 days.'};load[s.ymd]=(load[s.ymd]||0)+1;const h=await sha(`${o.email}\n${o.subject}\n${o.body}`);await writeRow(`Outbox!N${o._row}:Q${o._row}`,[['approved',new Date(s.ms).toISOString().replace(/\.\d+Z$/,'Z'),iso(),h]])}await refresh('outbox')}
+$('apAll').onclick=async()=>{const b=$('apAll');b.disabled=true;b.textContent='Approving';try{const order={fu2:0,fu1:1,initial:2};await approve(S.outbox.filter(o=>o.status==='draft').sort((a,c)=>(order[a.step]??9)-(order[c.step]??9)))}catch(x){$('obNote').textContent=why(x,CFG.GS)}finally{b.textContent='Approve all';renderOut()}};
+function opener(o){const f=(o.note.match(/Finding: ([^.]+)/)||[])[1]||o.subject;return `${o.step==='initial'?'Emailed':'Followed up'} about ${f}${o.ver?`, test ${o.exp} version ${o.ver}`:''}.`}
+async function sendNow(o){await saveEdits(o);if(blocked(o.email))throw {message:'This address is on your do-not-contact list.'};
+ let res;if(o.step==='initial')res=await gm('send_message',{to:[o.email],subject:o.subject,body:o.body});else res=await gm('send_message',{to:[o.email],subject:o.subject,body:o.body,replyThreadId:o.thread});
+ const now=iso();await writeRow(`Outbox!N${o._row}:N${o._row}`,[['sent']]);await writeRow(`Outbox!R${o._row}:R${o._row}`,[[res?.threadId||o.thread]]);await writeRow(`Outbox!U${o._row}:U${o._row}`,[[now]]);
+ const r=await nextRow('log');await writeRow(`'Send log'!A${r}:S${r}`,[[now,ymdIn(Date.now(),o.tz||'America/Chicago'),o.lead,o.biz,o.email,o.city,o.state,o.exp,o.ver,o.step,o.subject,res?.threadId||o.thread,res?.id||'','N','','','N','N',o.id]]);
+ try{await ls('log_outreach',{messages:[{lead_id:o.lead,state:'sent',channel:'email',subject:o.subject,body:o.body,call_opener:opener(o)}]})}catch(x){}
+ await reread('outbox','log')}
+async function rewrite(o,ins,standing){if(!sample)throw {message:'Claude is not available in this view.'};if(!ins.trim())throw {message:'Type what to change first.'};await saveEdits(o);
+ const rules=S.instr.filter(i=>i.active!=='N').map(i=>'- '+i.text).join('\n');
+ const v=await sample.json(`You edit one cold email. Apply the change the sender asks for and keep everything else.\nRules:\n- Use only facts already in the email. Never add numbers, names, rankings or claims that are not in it.\n- Keep the sign-off and the opt-out line at the end exactly as they are.\n- Plain text, no emojis, no exclamation marks.\nStanding instructions:\n${rules}\nTone: ${set('tone')}. Length: ${set('length')}.\nChange requested: ${ins}\n\nSubject: ${o.subject}\n\nEmail:\n${o.body}\n\nReply with JSON only: {"subject": "...", "body": "..."}`);
+ if(!v?.body)throw {message:'Claude did not return a rewrite.'};await writeRow(`Outbox!L${o._row}:M${o._row}`,[[v.subject||o.subject,v.body]]);
+ if(standing){const r=await nextRow('instr');await writeRow(`Instructions!A${r}:D${r}`,[["'"+today(),ins,'Studio rewrite','Y']]);refresh('instr')}
+ await refresh('outbox')}
+
+
+/* ---------- replies ---------- */
+const RCLS={interested:['ok','Interested'],question:['warn','Question'],other:['','Needs a look']};
+function renderRep(force){const open=S.replies.filter(r=>r.status==='open');
+ $('repCount').textContent=`${open.length} waiting`;$('repNote').textContent=set('last_reply_check')?'Checked '+fmtWhen(Date.parse(set('last_reply_check')),utz()):'';
+ if(!S.loaded.replies)return;if(!force&&document.activeElement?.matches?.('#repList textarea'))return;
+ if(!open.length){$('repList').innerHTML=`<div class="none">No replies waiting.</div>`;return}
+ $('repList').innerHTML=open.map(r=>{let sg=[];try{sg=JSON.parse(r.sugg||'[]')}catch(x){}const c=RCLS[r.cls]||['',r.cls];const isOpen=S.ropen.has(r.msg);
+  return `<div class="it" data-id="${esc(r.msg)}"><div class="ih" data-a="toggle" tabindex="0" aria-expanded="${isOpen}">${avatar({lead:r.lead,biz:r.biz,email:r.email},26)}<span class="nm">${esc(r.biz)}</span><span class="t">${esc(r.snippet)}</span><span class="meta">${esc(c[1])}${r.received?' · '+esc(fmtWhen(Date.parse(r.received),utz())):''}</span></div>
+  ${isOpen?`<div class="ib"><div class="mut small">From ${esc(r.email)}</div><pre>${esc(r.snippet)}</pre>
+  ${sg.length?`<div class="sugg">${sg.map((s,i)=>`<button data-a="pick" data-i="${i}" aria-pressed="false"><b>${esc(s.label)}</b>\n${esc(s.body)}</button>`).join('')}</div>`:`<div class="mut small">No suggestions for this one.</div>`}
+  <label>Your reply<textarea data-rt rows="6"></textarea></label><div class="row"><button class="pri" data-a="send">Send reply</button><button data-a="done">Mark handled</button><span class="err" data-e></span></div></div>`:''}</div>`}).join('')}
+$('repList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('ih')){e.preventDefault();e.target.click()}});
+$('repList').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const card=b.closest('.it'),r=S.replies.find(x=>x.msg===card.dataset.id);if(!r)return;
+ if(b.dataset.a==='toggle'){S.ropen.has(r.msg)?S.ropen.delete(r.msg):S.ropen.add(r.msg);renderRep(true);return}
+ const err=card.querySelector('[data-e]');
+ if(b.dataset.a==='pick'){let sg=[];try{sg=JSON.parse(r.sugg)}catch(x){}card.querySelector('[data-rt]').value=sg[+b.dataset.i]?.body||'';card.querySelectorAll('[data-a=pick]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ b.disabled=true;try{if(b.dataset.a==='send'){const body=card.querySelector('[data-rt]').value.trim();if(!body)throw {message:'Write or pick a reply first.'};const res=await gm('reply',{messageId:r.msg,body});const now=iso();
+  const row=await nextRow('log');await writeRow(`'Send log'!A${row}:S${row}`,[[now,today(),r.lead,r.biz,r.email,'','','','','reply','Re:',res?.threadId||r.thread,res?.id||'','N','','','N','N','']]);
+  try{await ls('log_outreach',{messages:[{lead_id:r.lead,state:'sent',channel:'email',subject:'Re:',body,call_opener:'Replied to their answer.'}]})}catch(x){}}
+  await writeRow(`Replies!J${r._row}:K${r._row}`,[['handled',iso()]]);S.ropen.delete(r.msg);await reread('replies','log')}catch(x){err.textContent=why(x,x?.server||CFG.GM);b.disabled=false}});
+$('chkRep').onclick=checkReplies;
+async function checkReplies(){const b=$('chkRep'),n=$('repNote');b.disabled=true;n.textContent='Checking Gmail';
+ try{await reread('log','replies');const sent=S.log.filter(r=>r.step!=='reply'&&r.bounced!=='Y');const byAddr={},byDom={};for(const r of sent){byAddr[r.email.toLowerCase()]=r;const d=r.email.split('@')[1];if(d&&!FREE.has(d))byDom[d]=r}
+  const seen=new Set(S.replies.map(r=>r.msg));const addrs=Object.keys(byAddr);let found=0;
+  for(let i=0;i<addrs.length;i+=20){const q=`newer_than:30d -in:sent from:(${addrs.slice(i,i+20).join(' OR ')}${i===0&&Object.keys(byDom).length?' OR '+Object.keys(byDom).join(' OR '):''})`;
+   const p=await gm('search_threads',{query:q,pageSize:50,view:'THREAD_VIEW_MINIMAL'});
+   for(const t of p?.threads||[])for(const m of t.messages||[]){const from=String(m.sender||'').toLowerCase();if(seen.has(m.id)||(m.labelIds||[]).includes('SENT'))continue;const lr=byAddr[from]||byDom[from.split('@')[1]];if(!lr)continue;seen.add(m.id);
+    let text=m.snippet||'';try{const th=await gm('get_thread',{threadId:t.id,messageFormat:'PLAIN_TEXT'});const mm=(th?.messages||[]).find(x=>x.id===m.id);if(mm?.plaintextBody)text=mm.plaintextBody.split(/\nOn .+wrote:\n/)[0].slice(0,1500)}catch(x){}
+    await handleReply(lr,m,t.id,text);found++}}
+  await writeRow(`Settings!B${S.srow.last_reply_check}`,[[iso()]]);await reread('replies','log','settings');n.textContent=found?`${found} new`:'No new replies'}catch(x){n.textContent=why(x,x?.server||CFG.GM)}finally{b.disabled=false}}
+async function handleReply(lr,m,thread,text){let v={class:'other',obvious:false,suggestions:[]};
+ if(sample){try{v=await sample.json(`You read a reply to a cold email I sent and decide what kind it is. Only when the right answer is obvious, write three short reply options with different approaches: answer and suggest a short call, answer only, short and soft.\nAbout me: ${set('sender_name')} at ${set('company')}. ${set('offer')}.\nRules for options: plain text, under 70 words, no emojis or exclamation marks, end with:\n${set('signoff')}\nNever invent prices, dates or results. Where only I can answer (a price, a date), leave a placeholder in square brackets.\nKinds: interested, question, not_interested, unsubscribe, out_of_office, bounce, other.\nTheir reply:\n${text}\n\nReply with JSON only: {"class": "...", "obvious": true, "suggestions": [{"label": "...", "body": "..."}]}`)}catch(x){}}
+ const c=v.class;const when=m.date||iso();const day=ymdIn(Date.parse(when),utz());
+ if(c==='out_of_office')return;
+ const initial=S.log.find(r=>r.lead===lr.lead&&r.step==='initial')||lr;
+ if(c==='bounce'){await writeRow(`'Send log'!O${initial._row}:Q${initial._row}`,[[day,'bounce','Y']]);try{await ls('set_lead_status',{lead_ids:[lr.lead],status:'Lost'});await ls('set_lead_note',{lead_id:lr.lead,text:'bounced',mode:'append'})}catch(x){}return}
+ const cls=c==='interested'?'positive':c==='question'?'question':(c==='not_interested'||c==='unsubscribe')?'negative':'other';
+ await writeRow(`'Send log'!N${initial._row}:P${initial._row}`,[['Y',day,cls]]);
+ let stage='';if(c==='interested'){try{await ls('set_lead_status',{lead_ids:[lr.lead],status:'Interested'});stage='Interested'}catch(x){}}
+ if(c==='not_interested'||c==='unsubscribe'){try{await ls('set_lead_status',{lead_ids:[lr.lead],status:'Lost'});stage='Lost'}catch(x){}const r=await nextRow('dnc');await writeRow(`'Do-not-contact'!A${r}:E${r}`,[[lr.email,lr.biz,c==='unsubscribe'?'Asked not to be contacted':'Not interested',"'"+today(),lr.lead]])}
+ const r=await nextRow('replies');const sugg=v.obvious&&Array.isArray(v.suggestions)?JSON.stringify(v.suggestions.slice(0,3)):'[]';
+ await writeRow(`Replies!A${r}:L${r}`,[[m.id,when,lr.lead,lr.biz,lr.email,thread,text.slice(0,900),c==='interested'?'interested':c==='question'?'question':c,sugg,(c==='not_interested'||c==='unsubscribe')?'handled':'open','',stage]])}
+
+
+/* ---------- metrics + chart ---------- */
+function inRange(ymd){if(!ymd)return false;if(S.range==='all')return true;const t=today();return S.range==='1'?ymd===t:ymd>=addDays(t,-6)}
+function renderTiles(){const ini=S.log.filter(r=>r.step==='initial'&&inRange(r.date)),fu=S.log.filter(r=>/^fu/.test(r.step)&&inRange(r.date));const rep=ini.filter(r=>r.replied==='Y'),pos=ini.filter(r=>r.replyClass==='positive'),bo=ini.filter(r=>r.bounced==='Y');
+ const pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'0%';const per=+set('new_emails_per_day')||8,need=per*(+set('pool_refill_multiplier')||2);const added=S.searches.filter(s=>inRange((s.approvedAt||'').slice(0,10))).reduce((t,s)=>t+(+s.added||0),0);
+ const T=[['Emails sent',ini.length,`${S.log.filter(r=>r.step==='initial').length} all time`],['Follow-ups',fu.length,'sent'],['Replies',rep.length,`${pct(rep.length,ini.length)} reply rate`],['Positive',pos.length,`${pct(pos.length,ini.length)} of prospects`],['Bounce rate',pct(bo.length,ini.length),'target under 2%',bo.length/(ini.length||1)>.02?'bad':''],['Lead pool',S.pool?S.pool.length:(S.poolErr?'–':'…'),S.poolErr?'couldn’t load':`refill below ${need}`,S.poolErr||(S.pool&&S.pool.length<need)?'bad':''],['Leads added',added,'from searches']];
+ $('tiles').innerHTML=T.map(([l,v,s,c])=>`<div class="m"><div class="ml">${l}</div><div class="mv">${esc(v)}</div><div class="ms ${c||''}" ${l==='Lead pool'&&S.poolErr?`title="${esc(S.poolErr)}"`:''}>${esc(s)}</div></div>`).join('');
+ document.querySelectorAll('#rangeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.range))}
+$('rangeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.range=b.dataset.r;renderTiles()};
+let chartData=[];
+function renderChart(){const t=today();chartData=[];for(let i=29;i>=0;i--){const d=addDays(t,-i);chartData.push({d,s:S.log.filter(r=>r.date===d&&r.step!=='reply').length,r:S.log.filter(r=>r.replyDate===d&&r.replied==='Y').length})}
+ const tr=chartData.filter(x=>x.s||x.r).map(x=>`<tr><td>${fmtDay(x.d)}</td><td>${x.s}</td><td>${x.r}</td></tr>`).join('');$('chartTbl').innerHTML=tr?`<tr><th>Day</th><th>Emails sent</th><th>Replies</th></tr>`+tr:'<tr><td class="mut">No sends in the last 30 days</td></tr>';draw()}
+function draw(){const svg=$('chart');const W=svg.clientWidth||600,H=150,pl=24,pb=20,pt=6;const max=Math.max(4,...chartData.map(x=>Math.max(x.s,x.r)));const step=Math.ceil(max/4);const top=step*4;const gw=(W-pl)/chartData.length,bw=Math.max(2,Math.min(7,(gw-4)/2));const y=v=>pt+(H-pt-pb)*(1-v/top);let g='';
+ for(let k=0;k<=4;k+=2){const v=k*step;g+=`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#1a212b"/><text x="${pl-6}" y="${y(v)+3.5}" fill="#8b95a3" font-size="10.5" text-anchor="end">${v}</text>`}
+ chartData.forEach((x,i)=>{const cx=pl+gw*i+gw/2;const rr=Math.min(2,bw/2),bar=(v,dx,c)=>v?`<path d="M${cx+dx} ${y(0)}V${y(v)+rr}q0 -${rr} ${rr} -${rr}h${bw-2*rr}q${rr} 0 ${rr} ${rr}V${y(0)}Z" fill="${c}"/>`:'';g+=bar(x.s,-bw-1,'#1f6feb')+bar(x.r,1,'#d28e05');if(i%7===1)g+=`<text x="${cx}" y="${H-5}" fill="#8b95a3" font-size="10.5" text-anchor="middle">${fmtDay(x.d).replace(/^\w+, /,'')}</text>`;g+=`<rect x="${pl+gw*i}" y="${pt}" width="${gw}" height="${H-pt-pb}" fill="transparent" data-i="${i}"/>`});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g}
+const ro=new ResizeObserver(()=>draw());ro.observe($('chart'));
+$('chart').addEventListener('pointermove',e=>{const i=e.target.dataset?.i;const tip=$('tip');if(i==null){tip.style.display='none';return}const x=chartData[i];const box=$('chartBox').getBoundingClientRect();tip.style.display='block';tip.style.left=(e.clientX-box.left)+'px';tip.style.top=(e.clientY-box.top-8)+'px';tip.textContent=`${fmtDay(x.d)}: ${x.s} sent, ${x.r} replies`});
+$('chart').addEventListener('pointerleave',()=>$('tip').style.display='none');
+
+/* ---------- chats ---------- */
+const AVC=['#2f5fb3','#6f4fb5','#2f8a6b','#b0632f','#a63f6b','#3a7fa6','#6b7a2f','#8a5a2f'];
+function host(u){try{return new URL(/^https?:/.test(u)?u:'https://'+u).hostname.replace(/^www\./,'')}catch(e){return ''}}
+const ICONRX=/^data:image\/(png|jpe?g|gif|webp|x-icon|vnd\.microsoft\.icon);base64,[A-Za-z0-9+/=]+$/;
+/* Leadseek's icon field: from list_leads when it carries one, else fetched with get_lead. Blank (fully transparent) icons are skipped. */
+function iconFor(lead){const i=S.leadInfo[lead]||{},f=S.leadFull[lead]||{};const v=[i.icon,f.icon,S.icons[lead],i.favicon,f.favicon].find(x=>typeof x==='string'&&ICONRX.test(x));if(!v)return null;if(!(v in S.iconOk)){S.iconOk[v]=false;checkIcon(v)}return S.iconOk[v]?v:null}
+function checkIcon(v){const img=new Image();img.onload=()=>{let ok=true;try{const cv=document.createElement('canvas');cv.width=cv.height=32;const x=cv.getContext('2d');x.drawImage(img,0,0,32,32);const d=x.getImageData(0,0,32,32).data;let n=0;for(let k=3;k<d.length;k+=4)if(d[k]>40)n++;ok=n>=20}catch(e){}S.iconOk[v]=ok;if(ok)refreshAvatars()};img.src=v}
+let avT;function refreshAvatars(){clearTimeout(avT);avT=setTimeout(()=>{renderOut();renderRep();if(S.tab==='chats'){renderChatList();const c=convos().find(x=>x.lead===S.chat);if(c){const h=$('chAv');if(h)h.innerHTML=avatar(c,32);renderCrm(c)}}},60)}
+async function loadIcons(){if(S.iconBusy||!mcp||!S.loaded.outbox||!S.loaded.log)return;const want=[...S.outbox.filter(o=>o.status==='draft'||o.status==='approved').map(o=>o.lead),...S.replies.filter(r=>r.status==='open').map(r=>r.lead),...convos().map(c=>c.lead)];
+ const ids=[...new Set(want)].filter(id=>id&&!(id in S.icons)&&!(S.leadInfo[id]&&'icon' in S.leadInfo[id]));if(!ids.length)return;S.iconBusy=true;
+ try{for(let k=0;k<ids.length;k+=5){const chunk=ids.slice(k,k+5);for(const id of chunk)S.icons[id]=null;try{const r=await mcp.callTool(CFG.LS,'get_lead',{lead_ids:chunk},{cache:{staleTime:864e5,gcTime:6048e5}});const arr=Array.isArray(r.payload)?r.payload:(r.payload?.leads||[]);for(const l of arr){if(!l?.id)continue;S.icons[l.id]=l.icon||null;S.leadFull[l.id]??=l}}catch(e){}refreshAvatars()}}finally{S.iconBusy=false}}
+function avatar(c,size){const i=S.leadInfo[c.lead]||S.leadFull[c.lead]||{};const fav=iconFor(c.lead);
+ const sz=size?`width:${size}px;height:${size}px;font-size:${Math.round(size/2.6)}px;`:'';
+ if(fav)return `<span class="av ic" style="${sz}"><img alt="" src="${esc(fav)}"></span>`;
+ const w=String(c.biz||'?').replace(/[^A-Za-z0-9& ]/g,'').split(/\s+/).filter(x=>x&&!/^(the|and|of|inc|llc|co)$/i.test(x));const ini=(w.slice(0,2).map(x=>x[0]).join('')||'?').toUpperCase();
+ const key=host(i.website||'')||String(c.email||'').split('@')[1]||c.biz;let h=0;for(const ch of key)h=(h*31+ch.charCodeAt(0))>>>0;
+ return `<span class="av" style="${sz}background:${AVC[h%AVC.length]}">${esc(ini)}</span>`}
+function convos(){const by={};
+ for(const r of S.log){const L=(by[r.lead]??={lead:r.lead,biz:r.biz,email:r.email,city:r.city,state:r.state,threads:new Set(),last:0,lastText:'',lastMine:true,replied:false,bounced:false,sent:0,unread:0});
+  if(r.thread)L.threads.add(r.thread);if(r.step!=='reply')L.sent++;const t=Date.parse(r.sentAt)||0;if(t>=L.last){L.last=t;L.lastText=r.subject;L.lastMine=true}
+  if(r.step==='initial'){L.exp=r.exp;L.ver=r.ver;L.first=r.sentAt;L.replied=r.replied==='Y';L.bounced=r.bounced==='Y';if(!L.city){L.city=r.city;L.state=r.state}}}
+ for(const p of S.replies){const L=by[p.lead];if(!L)continue;if(p.thread)L.threads.add(p.thread);const t=Date.parse(p.received)||0;if(t>=L.last){L.last=t;L.lastText=p.snippet;L.lastMine=false}if(p.status==='open')L.unread++;if(p.cls!=='bounce')L.replied=true}
+ return Object.values(by).sort((a,b)=>b.last-a.last)}
+function relTime(ms){if(!ms)return '';const d=ymdIn(ms,utz()),t=today();if(d===t)return new Intl.DateTimeFormat('en-US',{timeZone:utz(),hour:'numeric',minute:'2-digit'}).format(ms);if(d===addDays(t,-1))return 'Yesterday';return new Intl.DateTimeFormat('en-US',{timeZone:utz(),month:'short',day:'numeric'}).format(ms)}
+function renderChatBadge(){const u=S.replies.filter(r=>r.status==='open').length;$('chatTabN').textContent=u?String(u):''}
+function renderChats(){if(S.tab!=='chats')return;renderChatList();renderThread()}
+function renderChatList(){const q=S.chatQ.toLowerCase();const L=convos().filter(c=>(!q||String(c.biz).toLowerCase().includes(q)||String(c.email).includes(q))&&(S.chatF==='all'||(S.chatF==='replied'?c.replied:!c.replied&&!c.bounced)));
+ $('chatList').innerHTML=L.length?L.map(c=>`<div class="ci" role="option" tabindex="0" data-lead="${esc(c.lead)}" aria-selected="${c.lead===S.chat}">${avatar(c)}<div style="min-width:0"><div class="n">${esc(c.biz)}</div><div class="p">${c.lastMine?'You: ':''}${esc(c.lastText)}</div></div><div class="r"><span>${esc(relTime(c.last))}</span>${c.unread?`<span class="badge">${c.unread}</span>`:c.bounced?'<span class="err">Bounced</span>':`<span>${c.replied?'Replied':'Waiting'}</span>`}</div></div>`).join(''):'<div class="none">No conversations match.</div>';
+ document.querySelectorAll('#chatF button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.chatF))}
+$('chatQ').addEventListener('input',e=>{S.chatQ=e.target.value;renderChatList()});
+$('chatF').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.chatF=b.dataset.f;renderChatList()};
+function pick(lead){S.chat=lead;renderChats();loadLeadFull(lead);if(!S.statuses)ls('list_statuses',{}).then(s=>{S.statuses=s||[];const c=convos().find(x=>x.lead===S.chat);if(c)renderCrm(c)}).catch(()=>{})}
+$('chatList').addEventListener('click',e=>{const r=e.target.closest('.ci');if(r)pick(r.dataset.lead)});
+$('chatList').addEventListener('keydown',e=>{const r=e.target.closest('.ci');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(r.dataset.lead)}});
+async function loadLeadInfo(){if(S.leadInfoLoaded||!set('list_id'))return;S.leadInfoLoaded=true;try{let o=0;do{const p=await ls('list_leads',{list_id:set('list_id'),limit:50,offset:o,include_not_a_fit:true});for(const l of p.leads||[])S.leadInfo[l.id]=l;o=p.next_offset}while(o!=null&&o<2000)}catch(e){S.leadInfoLoaded=false}refreshAvatars();loadIcons()}
+async function loadLeadFull(lead){if(S.leadFull[lead])return;try{const p=await ls('get_lead',{lead_ids:[lead]});const l=Array.isArray(p)?p[0]:(p?.leads?.[0]||p);if(l){S.leadFull[lead]=l;const c=convos().find(x=>x.lead===S.chat);if(c&&c.lead===lead){renderCrm(c)}}}catch(e){}}
+const isMine=m=>(m.labelIds||[]).includes('SENT')||String(m.sender||'').toLowerCase()===String(set('gmail_address')).toLowerCase();
+function strip(t){t=String(t||'').replace(/\r/g,'');const i=t.search(/\n[^\n]*On [^\n]{0,300}wrote:\s*\n/);if(i>0)t=t.slice(0,i);return t.split('\n').filter(l=>!/^\s*>/.test(l)).join('\n').trim()}
+async function loadThread(c,fresh){const out=[],seen=new Set();let err='';
+ for(const id of c.threads){try{const r=await mcp.callTool(CFG.GM,'get_thread',{threadId:id,messageFormat:'PLAIN_TEXT'},{cache:fresh?{refresh:true,staleTime:0,gcTime:6048e5}:{staleTime:120000,gcTime:6048e5}});(r.payload?.messages||[]).forEach((m,i)=>{if(seen.has(m.id))return;seen.add(m.id);m._first=i===0;out.push(m)})}catch(e){err=why(e,CFG.GM)}}
+ out.sort((a,b)=>(Date.parse(a.date)||0)-(Date.parse(b.date)||0));S.threads[c.lead]=out;if(S.chat===c.lead){renderMsgs(c);if(err&&$('chErr'))$('chErr').textContent=err}}
+function renderThread(){const el=$('chatThread');$('chat').classList.toggle('sel',!!S.chat);const c=convos().find(x=>x.lead===S.chat);
+ if(!c){el.innerHTML='<div class="none" style="margin:auto">Pick a conversation</div>';$('chatCrm').innerHTML='';S.chatBuilt=null;return}
+ if(S.chatBuilt!==c.lead){S.chatBuilt=c.lead;const i=S.leadInfo[c.lead]||{};
+  el.innerHTML=`<div class="thh"><button class="back" id="chBack" aria-label="Back to conversations">Back</button><span id="chAv">${avatar(c,32)}</span><div style="min-width:0;flex:1"><div class="n">${esc(c.biz)}</div><div class="mut small">${esc(c.email)}${i.website?' · '+esc(host(i.website)):''}</div></div><button class="info" id="chInfo">Info</button></div>
+  <div class="msgs" id="chMsgs"></div>
+  <div class="comp"><div class="sg" id="chSug"></div><div class="rw2"><textarea id="chText" rows="2" placeholder="Write a reply to ${esc(c.biz)}"></textarea><button class="pri" id="chSend">Send</button></div><div class="row"><button id="chAsk">Suggest replies</button><span class="err" id="chErr"></span><span class="sp"></span><span class="mut small">From ${esc(set('gmail_address'))}</span></div></div>`;
+  $('chText').value=S.chatDraft[c.lead]||'';$('chText').oninput=e=>S.chatDraft[c.lead]=e.target.value;
+  $('chBack').onclick=()=>{S.chat=null;renderChats()};$('chInfo').onclick=()=>$('chatCrm').classList.toggle('show');
+  $('chSend').onclick=()=>sendChat(c.lead);$('chAsk').onclick=()=>askSug(c.lead);
+  $('chMsgs').onclick=e=>{const a=e.target.closest('[data-ob]');if(a)S.open.add(a.dataset.ob)};
+  $('chatCrm').classList.remove('show');if(!S.threads[c.lead])loadThread(c)}
+ renderMsgs(c);renderSug(c);renderCrm(c)}
+function renderMsgs(c){const box=$('chMsgs');if(!box)return;const ms=S.threads[c.lead];if(!ms){box.innerHTML='<div class="none" style="margin:auto">Loading conversation</div>';return}
+ const hm=t=>new Intl.DateTimeFormat('en-US',{timeZone:utz(),hour:'numeric',minute:'2-digit'}).format(t);let h='',ld='';
+ for(const m of ms){const t=Date.parse(m.date)||0;const d=ymdIn(t,utz());if(d!==ld){h+=`<div class="day">${esc(fmtDay(d))}</div>`;ld=d}h+=`<div class="bub ${isMine(m)?'me':'them'}">${m._first&&m.subject?`<span class="sj">${esc(m.subject)}</span>`:''}${esc(strip(m.plaintextBody||m.snippet))}<span class="tm">${esc(hm(t))}</span></div>`}
+ for(const o of S.outbox.filter(o=>o.lead===c.lead&&(o.status==='draft'||o.status==='approved')))h+=`<div class="bub draft"><span class="sj">${o.status==='approved'&&/T/.test(o.sendAt)?'Scheduled for '+esc(fmtWhen(Date.parse(o.sendAt),o.tz||'America/Chicago')):'Draft waiting in the Outbox'}</span>${esc(o.body)}<span class="tm"><a href="#outbox" data-ob="${esc(o.id)}">Review in Outbox</a></span></div>`;
+ const stick=!box.dataset.s||box.scrollHeight-box.scrollTop-box.clientHeight<60;box.innerHTML=h||'<div class="none" style="margin:auto">No messages found in Gmail for this lead.</div>';if(stick){box.scrollTop=box.scrollHeight;box.dataset.s='1'}}
+function renderSug(c){const el=$('chSug');if(!el)return;let sg=S.chatSug[c.lead];if(!sg){const r=[...S.replies].reverse().find(x=>x.lead===c.lead&&x.status==='open');try{sg=JSON.parse(r?.sugg||'[]')}catch(e){sg=[]}}
+ el.innerHTML=(sg||[]).map((s,i)=>`<button data-i="${i}" title="${esc(s.body)}">${esc(s.label)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;$('chText').value=sg[+b.dataset.i]?.body||'';S.chatDraft[c.lead]=$('chText').value;$('chText').focus()}}
+async function askSug(lead){const b=$('chAsk'),err=$('chErr');err.textContent='';if(!sample){err.textContent='Claude is not available in this view.';return}b.disabled=true;b.textContent='Thinking';
+ try{const ms=S.threads[lead]||[];const conv=ms.slice(-6).map(m=>`${isMine(m)?'Me':'Them'}: ${strip(m.plaintextBody||m.snippet).slice(0,800)}`).join('\n\n');
+  const v=await sample.json(`Write three short replies I could send next in this email conversation with a local business I am prospecting. Use different approaches: suggest a short call, answer only, short and soft.\nAbout me: ${set('sender_name')} at ${set('company')}. ${set('offer')}.\nRules: plain text, under 70 words, no emojis or exclamation marks, end with:\n${set('signoff')}\nNever invent prices, dates or results. Where only I can answer, leave a placeholder in square brackets.\nStanding instructions:\n${S.instr.filter(i=>i.active!=='N').map(i=>'- '+i.text).join('\n')}\nConversation, oldest first:\n${conv}\n\nReply with JSON only: [{"label": "...", "body": "..."}]`);
+  S.chatSug[lead]=Array.isArray(v)?v.slice(0,3):[];const c=convos().find(x=>x.lead===lead);if(c&&S.chat===lead)renderSug(c)}catch(x){err.textContent=why(x,'Claude')}finally{b.disabled=false;b.textContent='Suggest replies'}}
+async function sendChat(lead){const c=convos().find(x=>x.lead===lead);const ta=$('chText'),b=$('chSend'),err=$('chErr');const body=ta.value.trim();err.textContent='';if(!c||!body)return;if(blocked(c.email)){err.textContent='This address is on your do-not-contact list.';return}
+ b.disabled=true;b.textContent='Sending';try{const ms=S.threads[lead]||[];const theirs=[...ms].reverse().find(m=>!isMine(m));let res;
+  if(theirs)res=await gm('reply',{messageId:theirs.id,body});
+  else{const subj=(ms.find(m=>m._first)?.subject)||c.lastText||'';res=await gm('send_message',{to:[c.email],subject:/^re:/i.test(subj)?subj:'Re: '+subj,body,replyThreadId:[...c.threads][0]})}
+  const now=iso();const row=await nextRow('log');await writeRow(`'Send log'!A${row}:S${row}`,[[now,today(),lead,c.biz,c.email,c.city,c.state,'','',theirs?'reply':'manual','Re:',res?.threadId||[...c.threads][0]||'',res?.id||'','N','','','N','N','']]);
+  try{await ls('log_outreach',{messages:[{lead_id:lead,state:'sent',channel:'email',subject:'Re:',body,call_opener:theirs?'Replied to their answer.':'Sent a manual follow-up.'}]})}catch(x){}
+  for(const r of S.replies.filter(r=>r.lead===lead&&r.status==='open'))await writeRow(`Replies!J${r._row}:K${r._row}`,[['handled',iso()]]);
+  ta.value='';S.chatDraft[lead]='';delete S.chatSug[lead];await reread('log','replies');await loadThread(convos().find(x=>x.lead===lead)||c,true)}catch(x){err.textContent=why(x,x?.server||CFG.GM)}finally{b.disabled=false;b.textContent='Send'}}
+function renderCrm(c){const el=$('chatCrm');if(!el)return;const i={...(S.leadInfo[c.lead]||{}),...(S.leadFull[c.lead]||{})};const cur=i.status||'';const st=(S.statuses||[]).filter(s=>!s.hidden);
+ el.innerHTML=`<div class="row" style="gap:10px;flex-wrap:nowrap">${avatar(c,44)}<div style="min-width:0"><div style="font-weight:600">${esc(c.biz)}</div><div class="mut small">${esc(i.category||'')}</div></div></div>
+ <label class="small mut" style="display:grid;gap:3px">Stage<select id="chStage">${cur?'':'<option selected disabled>No stage</option>'}${st.map(s=>`<option ${s.name===cur?'selected':''}>${esc(s.name)}</option>`).join('')}${cur&&!st.some(s=>s.name===cur)?`<option selected>${esc(cur)}</option>`:''}</select></label>
+ <dl><dt>Score</dt><dd>${esc(i.score??'–')}</dd><dt>Rating</dt><dd>${i.rating?`${esc(i.rating)} from ${esc(i.reviews)} reviews`:'–'}</dd><dt>Phone</dt><dd>${esc(i.phone||'–')}</dd><dt>Email</dt><dd>${esc(c.email)}</dd><dt>Website</dt><dd>${/^https?:\/\//.test(i.website||'')?`<a href="${esc(i.website)}" target="_blank" rel="noopener">${esc(host(i.website))}</a>`:'–'}</dd><dt>City</dt><dd>${esc(c.city||'–')}${c.state?', '+esc(c.state):''}</dd><dt>Test</dt><dd>${c.ver?esc(c.exp+' · version '+c.ver):'Before Studio'}</dd><dt>First email</dt><dd>${c.first?esc(fmtDay(c.first.slice(0,10))):'–'}</dd><dt>Emails sent</dt><dd>${c.sent}</dd></dl>
+ ${(i.why||[]).length?`<div><div class="mut small" style="margin-bottom:4px">Why they scored</div><div class="small">${i.why.map(w=>esc(String(w).replace(/\s*\(\+\d+\)$/,''))).join('<br>')}</div></div>`:''}
+ ${/^https:\/\//.test(i.dashboard_url||'')?`<a href="${esc(i.dashboard_url)}" target="_blank" rel="noopener">Open in Leadseek</a>`:''}<span class="err" id="chStErr"></span>`;
+ $('chStage').onchange=async e=>{const v=e.target.value;try{await ls('set_lead_status',{lead_ids:[c.lead],status:v});(S.leadInfo[c.lead]??={}).status=v;if(S.leadFull[c.lead])S.leadFull[c.lead].status=v}catch(x){$('chStErr').textContent=why(x,CFG.LS)}}}
+
+/* ---------- experiments ---------- */
+function armStats(id,v){const r=S.log.filter(x=>x.exp===id&&x.ver===v&&x.step==='initial'&&x.pre!=='Y');return {n:r.length,rep:r.filter(x=>x.replied==='Y').length,pos:r.filter(x=>x.replyClass==='positive').length}}
+function ncdf(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2);const p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function verdict(a,b){if(a.n<100||b.n<100)return {txt:`Too early. ${a.n} of 100 and ${b.n} of 100 prospects so far.`,w:''};const p1=a.rep/a.n,p2=b.rep/b.n,p=(a.rep+b.rep)/(a.n+b.n);const se=Math.sqrt(p*(1-p)*(1/a.n+1/b.n))||1;const z=(p2-p1)/se,pv=2*(1-ncdf(Math.abs(z)));if(pv<.05)return {txt:`Version ${p2>p1?'B':'A'} gets more replies, and the gap is likely real (p = ${pv.toFixed(3)}).`,w:p2>p1?'B':'A'};return {txt:`No clear difference yet (p = ${pv.toFixed(2)}). Keep it running or call it a tie.`,w:'tie'}}
+function renderEx(){const live=S.exps.find(x=>x.status==='live');const el=$('exLive');
+ if(!live){el.innerHTML=`<div class="none">No test is running. Start one with New test.</div>`;$('exTitle').textContent='No live test'}
+ else{$('exTitle').textContent=`Live test · ${live.id} · ${live.variable}`;const A=armStats(live.id,'A'),B=armStats(live.id,'B'),v=verdict(A,B);const rt=x=>x.n?(100*x.rep/x.n).toFixed(1)+'%':'–';
+  const row=(L,x,txt,col)=>`<tr><td style="width:28px"><span class="v ${L==='A'?'a':'b'}">${L}</span></td><td>${esc(txt)}</td><td>${x.n}/100<div class="prog"><i style="width:${Math.min(100,x.n)}%;background:${col}"></i></div></td><td>${x.rep}</td><td><b>${rt(x)}</b></td><td>${x.pos}</td></tr>`;
+  el.innerHTML=`<div class="pad mut small">${esc(live.hyp)} · started ${esc(live.start)}</div><div class="scroll"><table><tr><th></th><th>Version</th><th>Prospects</th><th>Replies</th><th>Reply rate</th><th>Positive</th></tr>${row('A',A,live.a,'var(--s1)')}${row('B',B,live.b,'var(--s2)')}</table></div><div class="pad verdict">${esc(v.txt)}</div>`}
+ const past=S.exps.filter(x=>x.status!=='live');$('exPast').innerHTML=past.length?`<tr><th>Test</th><th>What changed</th><th>A</th><th>B</th><th>Winner</th></tr>`+past.map(x=>{const A=armStats(x.id,'A'),B=armStats(x.id,'B');return `<tr><td>${esc(x.id)}</td><td>${esc(x.variable)}</td><td>${esc(x.a)}<div class="mut small">${A.rep}/${A.n} replied</div></td><td>${esc(x.b)}<div class="mut small">${B.rep}/${B.n} replied</div></td><td>${esc(x.winner||'')}</td></tr>`}).join(''):'<tr><td class="mut">Finished tests show up here.</td></tr>'}
+$('newBtn').onclick=()=>openForm({});
+$('fCancel').onclick=()=>$('exForm').classList.add('hide');
+function openForm(v){$('exForm').classList.remove('hide');if(v.variable)$('fVar').value=v.variable;$('fA').value=v.a||'';$('fB').value=v.b||'';$('fH').value=v.hypothesis||'';const live=S.exps.find(x=>x.status==='live');$('fNote').textContent=live?`Starting this ends ${live.id}. Its results stay in Past tests.`:'';$('exForm').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('sugBtn').onclick=async()=>{const b=$('sugBtn');if(!sample){$('fErr').textContent='Claude is not available in this view.';openForm({});return}b.disabled=true;b.textContent='Thinking';
+ try{const hist=S.exps.map(x=>{const A=armStats(x.id,'A'),B=armStats(x.id,'B');return `${x.id} (${x.status}) ${x.variable}: A "${x.a}" ${A.rep}/${A.n} replies, B "${x.b}" ${B.rep}/${B.n} replies`}).join('\n');
+  const v=await sample.json(`Suggest the next A/B test for cold emails to ${set('niche')} businesses from someone who sells: ${set('offer')}. Test one thing at a time, chosen from: Subject, CTA, Opener, Tone, Length. Only test a change that could plausibly double replies. Version A is the current approach (the winner so far); Version B is the challenger. Opens are not tracked, so reply rate is the only measure.\nPast and current tests:\n${hist}\nStanding instructions:\n${S.instr.filter(i=>i.active!=='N').map(i=>'- '+i.text).join('\n')}\nReply with JSON only: {"variable": "...", "a": "...", "b": "...", "hypothesis": "..."}`);
+  openForm(v||{})}catch(x){openForm({});$('fErr').textContent=why(x,'Claude')}finally{b.disabled=false;b.textContent='Suggest next test'}};
+$('fSave').onclick=async()=>{const A=$('fA').value.trim(),B=$('fB').value.trim();if(!A||!B){$('fErr').textContent='Fill in both versions.';return}$('fSave').disabled=true;
+ try{const live=S.exps.find(x=>x.status==='live');if(live){const v=verdict(armStats(live.id,'A'),armStats(live.id,'B'));await writeRow(`Experiments!G${live._row}:H${live._row}`,[["'"+today(),'done']]);await writeRow(`Experiments!Q${live._row}`,[[v.w||'none']])}
+  const r=await nextRow('exps');const id='EXP-'+(Math.max(0,...S.exps.map(x=>+x.id.replace(/\D/g,'')||0))+1);const f=(v,c)=>`=COUNTIFS('Send log'!$H:$H,$A${r},'Send log'!$I:$I,"${v}",'Send log'!$J:$J,"initial",'Send log'!$R:$R,"N"${c||''})`;
+  await writeRow(`Experiments!A${r}:R${r}`,[[id,$('fVar').value,A,B,$('fH').value.trim(),"'"+today(),'','live',f('A'),f('B'),f('A',`,'Send log'!$N:$N,"Y"`),f('B',`,'Send log'!$N:$N,"Y"`),f('A',`,'Send log'!$P:$P,"positive"`),f('B',`,'Send log'!$P:$P,"positive"`),`=IF(I${r}=0,0,K${r}/I${r})`,`=IF(J${r}=0,0,L${r}/J${r})`,'','Verdict only after 100 prospects per version']]);
+  $('exForm').classList.add('hide');await refresh('exps');renderEx()}catch(x){$('fErr').textContent=why(x,CFG.GS)}finally{$('fSave').disabled=false}};
+
+
+/* ---------- pipeline ---------- */
+async function loadStages(){const el=$('stages');el.innerHTML='<div class="none">Loading</div>';try{const st=await ls('list_statuses',{});const list=[{name:'none',label:'Not contacted'},...(st||[]).filter(s=>!s.hidden).map(s=>({name:s.name,label:s.name,color:s.color}))];
+ const counts=await Promise.all(list.map(s=>ls('list_leads',{list_id:set('list_id'),status:[s.name],limit:1,include_not_a_fit:true}).then(p=>p.matching??0).catch(()=>null)));const mx=Math.max(1,...counts.map(c=>c||0));
+ el.innerHTML=list.map((s,i)=>`<div><span>${esc(s.label)}</span><span><span class="b" style="display:block;width:${Math.max(1,100*(counts[i]||0)/mx)}%;${/^#[0-9a-f]{6}$/i.test(s.color||'')?'background:'+s.color:''}"></span></span><b>${counts[i]??'?'}</b></div>`).join('')}catch(x){el.innerHTML=`<div class="none err">${esc(why(x,CFG.LS))}</div>`}}
+$('pipeRef').onclick=loadStages;
+function dueList(){const days=set('followup_days').split(',').map(Number),cnt=+set('followup_count')||2,t=today();const out=[];const byLead={};for(const r of S.log){if(r.step==='reply')continue;(byLead[r.lead]??=[]).push(r)}
+ for(const [lead,rs] of Object.entries(byLead)){const ini=rs.find(r=>r.step==='initial');if(!ini||ini.replied==='Y'||ini.bounced==='Y'||blocked(ini.email))continue;const fus=rs.filter(r=>/^fu/.test(r.step)).length;if(fus>=cnt)continue;if(S.outbox.some(o=>o.lead===lead&&o.status!=='sent'&&o.status!=='discarded'&&/^fu/.test(o.step)))continue;
+  const last=rs.map(r=>r.date).sort().pop();let due=addDays(last,(days[fus+1]??days[days.length-1]+3)-(days[fus]??0));while(!sendDay(due))due=addDays(due,1);out.push({biz:ini.biz,email:ini.email,step:`Follow-up ${fus+1}`,due,late:due<t})}
+ return out.sort((a,b)=>a.due<b.due?-1:1)}
+function renderPipeLocal(){const d=dueList();$('fuTbl').innerHTML=d.length?`<tr><th>Business</th><th>Email</th><th>Next</th><th>Due</th></tr>`+d.map(x=>`<tr><td>${esc(x.biz)}</td><td class="mut">${esc(x.email)}</td><td>${x.step}</td><td>${fmtDay(x.due)}${x.due<=today()?' <span class="mut">· today</span>':''}</td></tr>`).join(''):'<tr><td class="mut">No follow-ups pending.</td></tr>';
+ $('dncTbl').innerHTML=S.dnc.length?`<tr><th>Email or domain</th><th>Business</th><th>Reason</th><th>Date</th></tr>`+S.dnc.map(x=>`<tr><td>${esc(x.addr)}</td><td>${esc(x.biz)}</td><td>${esc(x.reason)}</td><td>${esc(x.date)}</td></tr>`).join(''):'<tr><td class="mut">Nobody yet.</td></tr>'}
+
+/* ---------- settings ---------- */
+const FIELDS=[['niche','Niche'],['states','States, comma-separated (blank: any)'],['cities','Cities (blank: any)'],['search_size','Businesses per search','number'],['credit_ceiling_monthly','Monthly credit ceiling (blank: none)','number'],['new_emails_per_day','New emails per day','number'],['daily_send_cap','Most sends a day','number'],['min_score','Lowest opportunity score','number'],['followup_days','Email days (e.g. 0,3,6)'],['followup_count','Follow-ups','number'],['lost_after_days','Days with no reply before Lost','number'],['send_local_time','Send time in lead time zone'],['tone','Tone',['friendly','direct','formal']],['length','Length',['short','medium']],['language','Language'],['sender_name','Your name'],['company','Company'],['signoff','Sign-off','area'],['offer','What you sell','area'],['postal_address','Postal address for the footer','area'],['optout_line','Opt-out line','area']];
+function renderCfg(){if(document.activeElement?.closest?.('#cfgForm'))return;$('cfgForm').innerHTML=FIELDS.map(([k,l,t])=>{const v=esc(set(k));const id='cf-'+k;if(Array.isArray(t))return `<label>${l}<select id="${id}" data-k="${k}">${t.map(o=>`<option ${o===set(k)?'selected':''}>${o}</option>`).join('')}</select></label>`;if(t==='area')return `<label class="full">${l}<textarea id="${id}" data-k="${k}" rows="2">${v}</textarea></label>`;return `<label>${l}<input id="${id}" data-k="${k}" ${t==='number'?'type="number" inputmode="numeric"':''} value="${v}"></label>`}).join('');
+ $('insList').innerHTML=S.instr.map(i=>`<div><input type="checkbox" aria-label="Active" data-r="${i._row}" ${i.active!=='N'?'checked':''}><span>${esc(i.text)}<div class="mut small">${esc(i.source)} · ${esc(i.added)}</div></span></div>`).join('')||'<div class="none">No instructions yet.</div>';
+ $('runInfo').innerHTML=`Daily run: weekdays at ${esc(set('daily_run_local_time')||'08:40')} your time (${esc(utz())}). Next: ${esc(nextRun())}. Last: ${set('last_daily_run')?esc(fmtWhen(Date.parse(set('last_daily_run')),utz())):'not yet'}.<br>Sender: weekday afternoons and evenings your time, timed to ${esc(set('send_local_time')||'09:30')} in each lead's zone. No sending on weekends, US federal holidays, 24 Dec or 31 Dec.${S.toolsChecked&&!S.tools.has('log_reply')?'<br>Leadseek\'s reply tools aren\'t on your connector yet, so Studio updates lead stages itself when replies come in.':''}`}
+$('cfgSave').onclick=async()=>{const b=$('cfgSave'),n=$('cfgNote');b.disabled=true;n.textContent='Saving';try{for(const el of document.querySelectorAll('#cfgForm [data-k]')){const k=el.dataset.k;if(el.value===set(k))continue;let v=el.value;if(/^[\d,:]+$/.test(v)&&/[,:]/.test(v))v="'"+v;if(S.srow[k])await writeRow(`Settings!B${S.srow[k]}`,[[v]]);else{const r=Math.max(...Object.values(S.srow))+1;await writeRow(`Settings!A${r}:B${r}`,[[k,v]])}}await refresh('settings');n.textContent='Saved';renderCfg()}catch(x){n.textContent=why(x,CFG.GS)}finally{b.disabled=false}};
+$('insList').addEventListener('change',async e=>{const r=e.target.dataset.r;if(!r)return;try{await writeRow(`Instructions!D${r}`,[[e.target.checked?'Y':'N']]);refresh('instr')}catch(x){$('cfgNote').textContent=why(x,CFG.GS)}});
+$('insAdd').onclick=async()=>{const t=$('insNew').value.trim();if(!t)return;try{const r=await nextRow('instr');await writeRow(`Instructions!A${r}:D${r}`,[["'"+today(),t,'Studio','Y']]);$('insNew').value='';refresh('instr')}catch(x){$('cfgNote').textContent=why(x,CFG.GS)}};
+
+
+/* ---------- routing + boot ---------- */
+function route(){const v=(location.hash||'#today').slice(1);const map={today:'today',outbox:'today',replies:'today',chats:'chats',experiments:'experiments',pipeline:'pipeline',config:'config'};S.tab=map[v]||'today';
+ for(const t of ['today','chats','experiments','pipeline','config'])$('v-'+t).classList.toggle('hide',t!==S.tab);document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-selected',a.dataset.v===S.tab));
+ if(S.tab==='experiments')renderEx();if(S.tab==='pipeline'){renderPipeLocal();if(mcp)loadStages()}if(S.tab==='chats'){if(mcp)loadLeadInfo();renderChats()}if(S.tab==='config')renderCfg();if(v==='outbox'||v==='replies')setTimeout(()=>$(v).scrollIntoView(),0)}
+addEventListener('hashchange',route);
+const hot=window.claude?.hot;
+function start(d){if(d?.edits)S.edits=d.edits;hot?.snapshot?.(()=>({edits:S.edits}));route();boot()}
+async function boot(){const c=window.claude;if(!c?.use){noMcp();return}
+ mcp=await c.use('mcp');sample=await c.use('sample').catch(()=>null);if(!mcp){noMcp();return}
+ for(const n of Object.keys(RANGES))watchSheet(n);
+ mcp.listTools(CFG.LS).then(r=>{for(const s of r.servers||[])for(const t of s.tools||[])S.tools.add(t.name);S.toolsChecked=true}).catch(()=>{});
+ const wait=setInterval(()=>{if(S.loaded.settings&&S.loaded.outbox&&S.loaded.dnc){clearInterval(wait);loadPool();pollSearches();loadLeadInfo();if(S.tab==='pipeline')loadStages()}},300)}
+function noMcp(){$('status').textContent='Open Leadseek Studio in Claude, signed in, to connect Leadseek, Gmail and Google Sheets.'}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
