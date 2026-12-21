@@ -17,7 +17,7 @@ What you get after setup:
 - A paid Leadseek plan, with AI assistant access.
 - A paid Claude plan that includes scheduled tasks.
 - Three connectors in Claude (claude.ai, Settings, Connectors):
-  - **Leadseek.** Add it as a custom connector with the URL <a href="https://app.useleadseek.com/api/mcp">https://app.useleadseek.com/api/mcp</a> and give it full access. A read-only key can't log outreach or start searches.
+  - **Leadseek.** Add it as a custom connector with the URL `https://app.useleadseek.com/api/mcp` and give it full access. A read-only key can't log outreach or start searches.
   - **Gmail.** Emails go out from this inbox.
   - **Google Sheets** (and Google Drive).
 
