@@ -1,5 +1,7 @@
 # Leadseek Studio
 
+<img width="1724" height="912" alt="image" src="https://github.com/user-attachments/assets/93173ecd-0994-49bd-ac0c-31f84276d69a" />
+
 Leadseek Studio is a Claude skill that runs a cold email campaign from your Leadseek leads. Each morning it drafts the day's first emails and follow-ups. It also tests one change at a time to find what gets replies. You approve every search and every email; Claude never spends credits or sends a message without your OK.
 
 What you get after setup:
